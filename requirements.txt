@@ -1,0 +1,11 @@
+# Pinned to the versions this release was tested against.
+# Review quarterly; the CI workflow runs pip-audit weekly.
+streamlit==1.69.0
+pandas==3.0.5
+numpy==2.5.3
+httpx==0.29.0
+PyYAML==6.0.3
+rdkit==2026.9.3
+# Required by st.login() for the OpenID Connect flow. Harmless when
+# authentication is not configured.
+Authlib==1.10.0

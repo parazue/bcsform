@@ -1,0 +1,209 @@
+# Formulation strategy rule base.
+# Editable without touching code. Every rule states why it fires and why it
+# would be rejected, so the engine can explain both.
+#
+# Condition keys understood by core/strategy.py:
+#   bcs, dcs, failure_mode   - string or list of accepted values
+#   min_logp, max_logp       - numeric bounds on logP
+#   min_melting, max_melting - numeric bounds on melting point, degrees C
+#   max_dose_mg              - upper bound on the dose
+#   requires                 - list of property names that must be present
+#   min_dose_number          - lower bound on D0
+
+strategies:
+  - id: immediate_release
+    name: Conventional immediate-release tablet or capsule
+    category: conventional
+    when: {bcs: ["I"]}
+    mechanism: No biopharmaceutical barrier; a standard formulation suffices.
+    enhancement: Not applicable
+    equipment: Standard blending and compression
+    scale_up_risk: low
+    cost: low
+    precedent: Ubiquitous
+    watch: Lubricant level and hardness can still slow dissolution.
+
+  - id: particle_size_reduction
+    name: Micronisation
+    category: dissolution_rate
+    when: {dcs: ["IIa"], max_dose_mg: 1000}
+    mechanism: Raises surface area, which raises dissolution rate under Noyes-Whitney.
+    enhancement: 2 to 5 fold in dissolution rate, no change in equilibrium solubility
+    equipment: Jet mill or pin mill
+    scale_up_risk: low
+    cost: low
+    precedent: Very widely used in approved products
+    watch: Fines worsen flow and can agglomerate, undoing the gain.
+    reject_when: {dcs: ["IIb"]}
+    reject_reason: >-
+      The limitation is equilibrium solubility, not dissolution rate, so more
+      surface area does not raise the amount that can dissolve.
+
+  - id: nanomilling
+    name: Nanosuspension by wet media milling
+    category: dissolution_rate
+    when: {dcs: ["IIa"], max_dose_mg: 600}
+    mechanism: >-
+      Sub-micron particles raise dissolution rate and, below roughly 200 nm,
+      apparent solubility through the Ostwald-Freundlich effect.
+    enhancement: 3 to 10 fold in dissolution rate
+    equipment: Wet media mill, stabiliser screening, downstream drying
+    scale_up_risk: medium
+    cost: medium
+    precedent: Several approved products
+    watch: Ostwald ripening on storage; stabiliser selection governs survival.
+    reject_when: {dcs: ["IIb"]}
+    reject_reason: >-
+      Size reduction cannot overcome a solubility ceiling; the Ostwald-Freundlich
+      gain is small relative to the shortfall.
+
+  - id: amorphous_solid_dispersion
+    name: Amorphous solid dispersion
+    category: solubility
+    when: {dcs: ["IIb", "IV"], min_melting: 80}
+    mechanism: >-
+      Removing the crystal lattice raises apparent solubility and generates
+      supersaturation; the polymer holds that supersaturation open.
+    enhancement: 10 to 100 fold in apparent solubility
+    equipment: Hot-melt extruder or spray dryer
+    scale_up_risk: medium
+    cost: medium
+    precedent: Many approved products
+    watch: >-
+      Recrystallisation on storage. Needs at least 50 degrees C of margin
+      between blend Tg and storage temperature.
+    reject_when: {max_melting: 80}
+    reject_reason: >-
+      A melting point below 80 degrees C gives a glass transition too low for
+      the dispersion to stay amorphous at ordinary storage temperature.
+
+  - id: lipid_system
+    name: Self-emulsifying drug delivery system
+    category: solubility
+    when: {min_logp: 3, max_dose_mg: 300, bcs: ["II", "IV"]}
+    mechanism: >-
+      Presents the drug already dissolved in a lipid vehicle that disperses
+      into fine droplets, bypassing the dissolution step entirely.
+    enhancement: 2 to 20 fold in exposure for lipophilic compounds
+    equipment: Mixing vessel and capsule filling
+    scale_up_risk: low
+    cost: medium
+    precedent: Well established, several approved products
+    watch: >-
+      Drug load is limited by solubility in the vehicle; precipitation on
+      dilution must be tested.
+    reject_when: {max_logp: 2}
+    reject_reason: >-
+      Below logP 2 the drug is not lipophilic enough to dissolve in the oil
+      phase at a useful load.
+
+  - id: cyclodextrin
+    name: Cyclodextrin inclusion complex
+    category: solubility
+    when: {bcs: ["II", "IV"], max_dose_mg: 100}
+    mechanism: Encapsulates the hydrophobic moiety in a water-soluble host cavity.
+    enhancement: 5 to 50 fold, dependent on binding constant
+    equipment: Simple mixing, lyophilisation or kneading
+    scale_up_risk: low
+    cost: medium
+    precedent: Established, including parenteral products
+    watch: >-
+      Complexation is stoichiometric, so a high dose needs a large mass of
+      cyclodextrin, which may exceed what a tablet can carry.
+    reject_when: {min_dose_number: 0}
+    reject_reason: >-
+      Above roughly 100 mg the cyclodextrin mass needed makes the unit too
+      large to swallow.
+
+  - id: salt_formation
+    name: Salt formation
+    category: solubility
+    when: {bcs: ["II", "IV"], ionisable: true}
+    mechanism: An ionised form has far higher aqueous solubility than the neutral one.
+    enhancement: 10 to 1000 fold, strongly pH dependent
+    equipment: Crystallisation
+    scale_up_risk: low
+    cost: low
+    precedent: The first approach tried for most ionisable molecules
+    watch: >-
+      Disproportionation back to the free base in the gut or on storage;
+      needs a pKa difference of about 3 from the counterion.
+    reject_when: {bcs: ["II", "IV"], ionisable: false}
+    reject_reason: >-
+      No ionisable centre was found, so there is nothing for a counterion to
+      form a salt with. A cocrystal with a neutral coformer is the route to
+      try instead.
+
+  - id: cocrystal
+    name: Pharmaceutical cocrystal
+    category: solubility
+    when: {bcs: ["II", "IV"]}
+    mechanism: >-
+      A second neutral component changes the crystal lattice and with it the
+      dissolution behaviour, without ionisation.
+    enhancement: 2 to 20 fold
+    equipment: Co-crystallisation, grinding or slurry
+    scale_up_risk: medium
+    cost: medium
+    precedent: A small number of approved products
+    watch: Conversion back to the parent form in aqueous media.
+
+  - id: permeation_enhancer
+    name: Permeation enhancer
+    category: permeability
+    when: {bcs: ["III", "IV"]}
+    mechanism: >-
+      Transiently opens tight junctions or fluidises the membrane to raise
+      paracellular or transcellular transport.
+    enhancement: 2 to 10 fold in absorbed fraction
+    equipment: Standard formulation
+    scale_up_risk: medium
+    cost: low
+    precedent: Established for specific agents
+    watch: >-
+      Enhancement and local irritation share a mechanism; the safety margin
+      is the limiting factor, not the enhancement.
+
+  - id: mucoadhesive
+    name: Mucoadhesive retention system
+    category: permeability
+    when: {bcs: ["III", "IV"]}
+    mechanism: Extends residence time at the absorptive surface.
+    enhancement: 1.5 to 4 fold
+    equipment: Standard formulation with a mucoadhesive polymer
+    scale_up_risk: low
+    cost: low
+    precedent: Established
+    watch: Mucus turnover limits how long retention actually lasts.
+
+  - id: prodrug
+    name: Prodrug
+    category: permeability
+    when: {bcs: ["III", "IV"]}
+    mechanism: >-
+      A covalent modification raises permeability or solubility and is
+      cleaved in vivo to release the parent.
+    enhancement: Highly variable
+    equipment: Synthetic chemistry, then full development
+    scale_up_risk: high
+    cost: high
+    precedent: Many approved products
+    watch: >-
+      A prodrug is a new chemical entity with its own toxicology and
+      regulatory path. It is a last resort, not a formulation fix.
+
+  - id: route_change
+    name: Reconsider the route of administration
+    category: route
+    when: {bcs: ["IV"], max_dose_mg: 50}
+    mechanism: >-
+      A nasal, buccal, sublingual or transdermal route avoids the
+      gastrointestinal barrier rather than trying to overcome it.
+    enhancement: Can raise bioavailability several fold
+    equipment: Route dependent
+    scale_up_risk: medium
+    cost: medium
+    precedent: Established for low-dose molecules
+    watch: >-
+      Only viable at a low dose; nasal and buccal routes cap at roughly
+      25 mg and 50 mg respectively.

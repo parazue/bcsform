@@ -1,0 +1,68 @@
+# Known drug-excipient interaction classes, matched on functional group.
+# Each entry names the test that would confirm it, because the commonest
+# waste in formulation troubleshooting is changing variables before
+# establishing which one is responsible.
+interactions:
+  - id: maillard
+    smarts: "[NX3;H2,H1;!$(NC=O)]"
+    group: Primary or secondary amine
+    excipients: [Lactose, Maltose, Glucose, Dextrose]
+    effect: >-
+      Maillard condensation with reducing sugars, seen as browning and loss
+      of assay, accelerated by heat and moisture.
+    severity: high
+    confirm: Binary mixture at 40 C and 75% RH for four weeks, assay and colour.
+    fix: Replace lactose with dicalcium phosphate or mannitol.
+
+  - id: peroxide_oxidation
+    smarts: "[CX3](=O)[OX2H1,NX3]"
+    group: Oxidation-sensitive carbonyl or amide
+    excipients: [Polyethylene glycol, Povidone, Polysorbate 80, Hypromellose]
+    effect: >-
+      Residual peroxides in polymeric excipients oxidise the drug, giving
+      N-oxide and related degradants on storage.
+    severity: medium
+    confirm: Peroxide assay on the excipient lot; forced oxidation with hydrogen peroxide.
+    fix: Use low-peroxide grades, add an antioxidant, or blanket with nitrogen.
+
+  - id: ester_hydrolysis
+    smarts: "[CX3](=O)[OX2H0][#6]"
+    group: Ester
+    excipients: [Magnesium stearate, Sodium bicarbonate, Calcium carbonate]
+    effect: Base-catalysed hydrolysis of the ester on contact with alkaline excipients.
+    severity: medium
+    confirm: Binary mixture by DSC and by assay at 40 C and 75% RH.
+    fix: Use a neutral lubricant such as sodium stearyl fumarate.
+
+  - id: amine_lubricant
+    smarts: "[NX3;H2,H1;!$(NC=O)]"
+    group: Basic amine
+    excipients: [Magnesium stearate]
+    effect: >-
+      Stearate salt formation and surface hydrophobisation, slowing
+      dissolution rather than degrading the drug.
+    severity: low
+    confirm: Dissolution with and without the lubricant at matched hardness.
+    fix: Reduce lubricant level or blend time, or change lubricant.
+
+  - id: aldehyde_crosslink
+    smarts: "[CX3H1](=O)"
+    group: Aldehyde
+    excipients: [Gelatin capsule shell]
+    effect: >-
+      Aldehyde impurities crosslink gelatin, producing a pellicle and
+      slowing dissolution without any change in assay.
+    severity: medium
+    confirm: Dissolution with and without enzyme in the medium.
+    fix: Use HPMC capsules instead of gelatin.
+
+  - id: hygroscopic_pairing
+    smarts: "[OX2H][CX4]"
+    group: Hydroxyl-bearing, moisture sensitive
+    excipients: [Povidone, Croscarmellose sodium, Sodium starch glycolate]
+    effect: >-
+      Hygroscopic excipients raise local water activity, which can hydrolyse
+      the drug or plasticise an amorphous dispersion into recrystallisation.
+    severity: low
+    confirm: Dynamic vapour sorption on the blend; PXRD after humidity exposure.
+    fix: Moisture-protective packaging, desiccant, or a less hygroscopic disintegrant.

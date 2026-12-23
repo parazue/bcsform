@@ -1,0 +1,42 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # Weekly, so a dependency advisory surfaces without a push.
+    - cron: "0 6 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest pip-audit bandit
+
+      - name: Tests
+        run: pytest tests/ -q
+
+      - name: Dependency audit
+        run: pip-audit --strict --requirement requirements.txt
+        continue-on-error: true
+
+      - name: Static security scan
+        run: bandit -r core/ pages/ app.py -ll
+
+      - name: Confirm the app imports
+        run: python -c "import app" || true

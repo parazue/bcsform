@@ -1,0 +1,149 @@
+# Symptom to cause to confirmatory test. The test comes first deliberately:
+# the commonest waste in formulation troubleshooting is changing three
+# variables before establishing which one was responsible.
+problems:
+  - symptom: Capping or lamination
+    stage: Compression
+    causes:
+      - Air entrapment from fast compression or deep fill
+      - Elastic recovery on decompression
+      - Over-lubrication weakening interparticle bonding
+      - Insufficient plastic deformation in the formulation
+    confirm: >-
+      Heckel analysis to separate plastic from elastic behaviour, and a
+      dwell-time study at reduced turret speed.
+    fixes:
+      - Slow the turret or add a pre-compression stage
+      - Reduce magnesium stearate level or blend time
+      - Add a plastically deforming filler such as microcrystalline cellulose
+      - Use tapered dies to ease decompression
+
+  - symptom: Sticking or picking
+    stage: Compression
+    causes:
+      - Low melting point drug softening under compression heat
+      - Excess moisture in the granulation
+      - Insufficient or poorly distributed lubricant
+      - Punch surface condition or engraving design
+    confirm: Punch sticking test across a humidity range, with punch weight gain.
+    fixes:
+      - Dry to a lower moisture content and control room humidity
+      - Raise lubricant level or change to sodium stearyl fumarate
+      - Chrome-plate or polish the punch faces
+      - Simplify deep or fine engraving
+
+  - symptom: Poor flow
+    stage: Blending and filling
+    causes:
+      - High fines fraction after milling
+      - Cohesive or plate-like particle morphology
+      - Electrostatic charging
+      - High moisture causing liquid bridging
+    confirm: Carr's index, Hausner ratio and angle of repose; shear cell if available.
+    fixes:
+      - Granulate to build particle size
+      - Add colloidal silicon dioxide as a glidant
+      - Control humidity and earth the equipment
+      - Remove the finest cut by sieving
+
+  - symptom: Content uniformity failure
+    stage: Blending
+    causes:
+      - Segregation by particle size or density after blending
+      - Low dose with inadequate drug particle size control
+      - Agglomeration of the active
+      - Over-blending after lubricant addition
+    confirm: Stratified sampling through the blend and the compression run.
+    fixes:
+      - Match the drug and excipient particle size distributions
+      - Use geometric dilution or a pre-blend
+      - Switch to wet or dry granulation to lock in uniformity
+      - Shorten the post-lubrication blend
+
+  - symptom: Slow or incomplete dissolution
+    stage: Testing
+    causes:
+      - Residual or recovered crystallinity in an amorphous system
+      - Hydrophobic lubricant film on particle surfaces
+      - Excessive tablet hardness or insufficient disintegrant
+      - Drug precipitation in the dissolution medium
+    confirm: >-
+      PXRD and modulated DSC for crystallinity; a lubricant-free comparison
+      batch at matched hardness.
+    fixes:
+      - Reduce lubricant level or blend time
+      - Add or increase a superdisintegrant
+      - Reduce compression force
+      - Add a precipitation inhibitor to the formulation
+
+  - symptom: Burst release from a modified-release form
+    stage: Testing
+    causes:
+      - Drug migrated to the coat surface during drying
+      - Coat thickness below the functional minimum
+      - Pore former level too high
+      - Coat damage during handling or compression
+    confirm: Surface assay by rinsing, then SEM of the coat cross-section.
+    fixes:
+      - Apply a seal coat before the functional coat
+      - Raise coat weight gain and cure the coat
+      - Lower the pore former level
+      - Reduce mechanical stress downstream
+
+  - symptom: Phase separation or recrystallisation in a solid dispersion
+    stage: Stability
+    causes:
+      - Drug load above the miscibility limit
+      - Moisture plasticising the blend and lowering its Tg
+      - Insufficient margin between blend Tg and storage temperature
+      - Residual seed crystals from incomplete processing
+    confirm: >-
+      Modulated DSC looking for two glass transitions, and PXRD at intervals
+      under accelerated conditions.
+    fixes:
+      - Reduce the drug load
+      - Change to a polymer with a higher Tg or stronger interaction
+      - Use moisture-protective packaging with a desiccant
+      - Raise the processing temperature or residence time to remove seeds
+
+  - symptom: Creaming, cracking or droplet growth in an emulsion
+    stage: Stability
+    causes:
+      - HLB mismatch between the surfactant blend and the oil phase
+      - Insufficient surfactant for the interfacial area
+      - Ostwald ripening of the droplets
+      - Electrolyte compressing the electrical double layer
+    confirm: Droplet size and zeta potential over time at the storage temperature.
+    fixes:
+      - Recalculate the required HLB and reblend
+      - Raise the surfactant level or add a cosurfactant
+      - Add a ripening inhibitor to the oil phase
+      - Reduce the electrolyte load or switch to steric stabilisation
+
+  - symptom: Gelatin capsule crosslinking
+    stage: Stability
+    causes:
+      - Aldehyde impurities from the drug or an excipient
+      - High humidity and temperature during storage
+      - Reactive dyes or preservatives in the formulation
+    confirm: Dissolution with and without enzyme in the medium.
+    fixes:
+      - Switch to HPMC capsule shells
+      - Source excipients with low aldehyde content
+      - Add glycine or lysine as an aldehyde scavenger
+
+  - symptom: Assay loss or impurity growth on storage
+    stage: Stability
+    causes:
+      - Hydrolysis of an ester or amide
+      - Oxidation, often initiated by peroxides in polymeric excipients
+      - Drug–excipient interaction such as Maillard condensation
+      - Photodegradation
+    confirm: >-
+      Forced degradation under acid, base, oxidative, thermal and photolytic
+      conditions, then binary drug–excipient mixtures for the ones that match.
+    fixes:
+      - Control moisture and use protective packaging
+      - Use low-peroxide excipient grades and add an antioxidant
+      - Replace the implicated excipient
+      - Use opaque or amber packaging

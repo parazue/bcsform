@@ -1,0 +1,19 @@
+[server]
+# The app takes no file uploads in this release; keep the limit small so a
+# large POST cannot be used to exhaust memory.
+maxUploadSize = 5
+maxMessageSize = 50
+enableXsrfProtection = true
+enableCORS = true
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+base = "light"
+primaryColor = "#1f6feb"
+
+[client]
+# Never surface a stack trace to the user: it can leak paths and internals.
+showErrorDetails = false
+toolbarMode = "minimal"

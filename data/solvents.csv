@@ -1,0 +1,13 @@
+name,dd,dp,dh,bp_c,ich_class,pde_mg_day,notes
+Water,15.5,16.0,42.3,100,none,,"Ideal where solubility allows; no residual limit"
+Ethanol,15.8,8.8,19.4,78,3,50,"Class 3, low toxic potential; common spray-dry solvent"
+Methanol,15.1,12.3,22.3,65,2,30,"Class 2, limited to 3000 ppm; avoid where ethanol works"
+Acetone,15.5,10.4,7.0,56,3,50,"Class 3; low boiling point suits spray drying"
+Dichloromethane,17.0,7.3,7.1,40,2,6,"Class 2, 600 ppm limit; strong solvent but hard to clear"
+Ethyl acetate,15.8,5.3,7.2,77,3,50,"Class 3; moderate polarity"
+Isopropanol,15.8,6.1,16.4,82,3,50,"Class 3; higher boiling point slows drying"
+Tetrahydrofuran,16.8,5.7,8.0,66,2,7.2,"Class 2, 720 ppm; peroxide former, use with care"
+Dimethyl sulfoxide,18.4,16.4,10.2,189,3,50,"Class 3 but very high boiling point; hard to remove"
+Dimethylformamide,17.4,13.7,11.3,153,2,8.8,"Class 2; high boiling point and reproductive toxicity"
+Acetonitrile,15.3,18.0,6.1,82,2,4.1,"Class 2, 410 ppm limit"
+Methyl ethyl ketone,16.0,9.0,5.1,80,3,50,"Class 3; good for moderately polar drugs"

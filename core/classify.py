@@ -210,11 +210,13 @@ def classify(properties: PropertySet, dose_mg: float,
     # A borderline call built on a predicted solubility deserves a warning,
     # because one log unit of error moves the class.
     solubility_record = properties.get("solubility")
-    if (result.dose_number is not None and 0.2 <= result.dose_number <= 5.0
+    if (result.dose_number is not None and 0.1 <= result.dose_number <= 10.0
             and solubility_record is not None
             and solubility_record.method in ("predicted", "estimated")):
         result.caveats.append(
-            "Dose Number is near the class boundary and rests on a predicted "
-            "solubility. Measure solubility at pH 1.2, 4.5 and 6.8 before acting.")
+            "Dose Number rests on a predicted solubility, which carries about "
+            "one log unit of error \u2014 enough to move this compound across "
+            "the class boundary. Measure solubility at pH 1.2, 4.5 and 6.8 "
+            "before acting on this.")
 
     return result

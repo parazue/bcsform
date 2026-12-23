@@ -142,8 +142,42 @@ def smiles_only(cid: int) -> str:
 
 
 _MELT_RE = re.compile(r"(-?\d{1,3}(?:\.\d+)?)\s*°?\s*C", re.I)
-_SOL_MGML_RE = re.compile(r"(\d+(?:\.\d+)?)\s*mg/m[lL]")
-_SOL_UGML_RE = re.compile(r"(\d+(?:\.\d+)?)\s*(?:ug|µg)/m[lL]")
+
+# PubChem reports aqueous solubility in several units, and mg/L is the most
+# common of them. Matching only mg/mL silently drops the measured value for
+# a large share of compounds and falls through to a prediction, which is how
+# a sparingly soluble drug can come back looking freely soluble.
+_SOL_RE = re.compile(
+    r"(\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)\s*"
+    r"(mg/m[lL]|g/[lL]|mg/[lL]|ug/m[lL]|µg/m[lL]|ug/[lL]|µg/[lL]|g/100\s*m[lL])"
+)
+
+# Multiplier to convert each unit to mg/mL.
+_SOL_UNITS = {
+    "mg/ml": 1.0, "mg/mL": 1.0,
+    "g/l": 1.0, "g/L": 1.0,
+    "mg/l": 1e-3, "mg/L": 1e-3,
+    "ug/ml": 1e-3, "µg/ml": 1e-3, "ug/mL": 1e-3, "µg/mL": 1e-3,
+    "ug/l": 1e-6, "µg/l": 1e-6, "ug/L": 1e-6, "µg/L": 1e-6,
+    "g/100 ml": 10.0, "g/100ml": 10.0,
+}
+
+
+def _parse_solubility(text: str) -> float | None:
+    """Return mg/mL from a free-text solubility statement, or None."""
+    match = _SOL_RE.search(text)
+    if not match:
+        return None
+    number = _safe_float(match.group(1))
+    if number is None or number <= 0:
+        return None
+    unit = re.sub(r"\s+", " ", match.group(2)).strip().lower()
+    factor = _SOL_UNITS.get(unit)
+    if factor is None:
+        return None
+    value = number * factor
+    # Anything outside this window is a misparse rather than a solubility.
+    return value if 1e-7 < value < 5000 else None
 
 
 def experimental(cid: int) -> list[PropertyRecord]:
@@ -174,22 +208,19 @@ def experimental(cid: int) -> list[PropertyRecord]:
                     "melting_point", value, "C", "PubChem experimental", "experimental"))
                 break
 
-    for text in cached.get("Solubility", [])[:8]:
+    for text in cached.get("Solubility", [])[:10]:
         lowered = text.lower()
         if "water" not in lowered and "aqueous" not in lowered:
             continue
-        micro = _SOL_UGML_RE.search(text)
-        milli = _SOL_MGML_RE.search(text)
-        value = None
-        if micro:
-            value = _safe_float(micro.group(1))
-            value = None if value is None else value / 1000.0
-        elif milli:
-            value = _safe_float(milli.group(1))
-        if value is not None and 0 < value < 5000:
+        # Skip statements about organic solvents that also mention water.
+        if any(word in lowered for word in
+               ("ethanol", "methanol", "dmso", "acetone", "chloroform")):
+            continue
+        value = _parse_solubility(text)
+        if value is not None:
             records.append(PropertyRecord(
-                "solubility", value, "mg/mL", "PubChem experimental", "experimental",
-                note=text[:160]))
+                "solubility", value, "mg/mL", "PubChem experimental",
+                "experimental", note=text[:160]))
             break
 
     for text in cached.get("Dissociation Constants", [])[:6]:

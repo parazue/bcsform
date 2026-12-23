@@ -8,7 +8,7 @@ import pytest
 from core import cache, classify, excipients, resolver, security, strategy
 from core.fetchers import chembl, pubchem
 from core.predictors import descriptors, solubility as solubility_predictor
-from core.properties import PropertySet
+from core.properties import PropertyRecord, PropertySet
 from tests.fixtures import responses
 
 
@@ -377,3 +377,78 @@ def test_esol_fires_when_no_experimental_solubility(monkeypatch):
     properties.add(predicted)
     result = classify.classify(properties, dose_mg=100)
     assert result.bcs != "unknown"
+
+
+# --- solubility unit parsing -----------------------------------------------
+# PubChem publishes aqueous solubility mostly in mg/L. Matching only mg/mL
+# drops the measured value and silently substitutes a prediction, which is
+# how allopurinol (0.48 mg/mL, low solubility) came back as Class I.
+
+@pytest.mark.parametrize("text,expected", [
+    ("In water, 569 mg/L at 25 deg C", 0.569),
+    ("In water, 0.57 mg/mL at 25 C", 0.57),
+    ("Water solubility: 800 mg/L", 0.8),
+    ("5.69e+02 mg/L @ 25 deg C", 0.569),
+    ("In water, 1 ug/mL at 25 C", 0.001),
+    ("In water, 2.5 g/L", 2.5),
+    ("Slightly soluble in water", None),
+    ("Soluble in water", None),
+    ("In water, 0 mg/L", None),
+])
+def test_solubility_units(text, expected):
+    from core.fetchers.pubchem import _parse_solubility
+    result = _parse_solubility(text)
+    if expected is None:
+        assert result is None
+    else:
+        assert result == pytest.approx(expected, rel=1e-6)
+
+
+def test_allopurinol_is_low_solubility_at_300mg(monkeypatch):
+    """The regression this fix exists for.
+
+    Allopurinol's measured solubility is about 0.48 mg/mL. FDA places the
+    300 mg strength in BCS class IV. With the measured value read correctly
+    the tool must not call it highly soluble.
+    """
+    payload = {"Record": {"Section": [{
+        "TOCHeading": "Solubility",
+        "Information": [{"Value": {"StringWithMarkup":
+                                   [{"String": "In water, 480 mg/L at 25 deg C"}]}}],
+    }]}}
+
+    def view(url, params=None, headers=None, timeout=None):
+        if "pug_view" in url:
+            return security.FetchResult(True, 200, payload)
+        return security.FetchResult(False, 404, None, "x")
+
+    monkeypatch.setattr(security, "get_json", view)
+    records = {r.name: r for r in pubchem.experimental(2094)}
+    assert "solubility" in records
+    assert records["solubility"].value == pytest.approx(0.48, rel=1e-3)
+    assert records["solubility"].method == "experimental"
+
+    properties = PropertySet()
+    properties.add(records["solubility"])
+    properties.add(PropertyRecord("logp", -1.8, "", "literature", "experimental"))
+    properties.add(PropertyRecord("tpsa", 70.0, "", "literature", "experimental"))
+    properties.add(PropertyRecord("hbd", 2, "", "literature", "experimental"))
+    properties.add(PropertyRecord("molecular_weight", 136.1, "g/mol",
+                                  "literature", "experimental"))
+
+    result = classify.classify(properties, dose_mg=300)
+    assert result.solubility_class == "low", (
+        f"D0 {result.dose_number} should exceed 1 at 300 mg")
+    assert result.bcs in ("II", "IV")
+
+
+def test_predicted_solubility_warns_across_a_wider_band(monkeypatch):
+    """ESOL carries ~1 log unit, so a D0 within 10x of the boundary warns."""
+    properties = PropertySet()
+    properties.add(PropertyRecord("solubility", 2.0, "mg/mL", "ESOL", "predicted"))
+    properties.add(PropertyRecord("logp", 1.0, "", "test", "experimental"))
+    properties.add(PropertyRecord("tpsa", 60.0, "", "test", "experimental"))
+    # D0 = (200/250)/2.0 = 0.4, comfortably "soluble" but within one log
+    # unit of the boundary.
+    result = classify.classify(properties, dose_mg=200)
+    assert any("log unit" in c for c in result.caveats)
